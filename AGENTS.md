@@ -1,4 +1,4 @@
-# amscripts-lab
+# lab
 
 A disposable local Qbox FXServer for testing resources. Everything runs from
 `bun lab <command>` in this directory; every command is non-interactive, prints

@@ -1,4 +1,4 @@
-# amscripts-lab
+# lab
 
 A local [Qbox](https://qbox.re) FiveM server you can create, break, and rebuild in
 minutes, built to be driven by coding agents. One CLI, no Docker, no txAdmin
