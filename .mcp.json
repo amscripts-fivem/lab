@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "fivem_devtools": {
+      "type": "stdio",
+      "command": "bun",
+      "args": ["./tools/devtools-mcp/index.ts"]
+    }
+  }
+}

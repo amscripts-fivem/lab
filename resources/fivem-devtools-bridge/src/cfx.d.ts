@@ -1,0 +1,13 @@
+declare function GetCurrentResourceName(): string;
+declare function GetResourcePath(name: string): string;
+declare function GetConvar(name: string, fallback: string): string;
+declare function GetNumResources(): number;
+declare function GetResourceByFindIndex(index: number): string;
+declare function GetResourceState(name: string): string;
+declare function ExecuteCommand(command: string): void;
+declare function on(event: string, handler: (...args: any[]) => void): void;
+declare function onNet(event: string, handler: (...args: any[]) => void): void;
+declare function emitNet(event: string, target: number, ...args: any[]): void;
+declare function GetPlayerName(playerId: string): string | null;
+declare const source: number;
+declare const exports: Record<string, Record<string, (...args: any[]) => any>>;

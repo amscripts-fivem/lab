@@ -1,0 +1,7 @@
+node_modules/
+runtime/
+.env
+lab.links.json
+resources/fivem-devtools-bridge/.devtools-token
+resources/fivem-devtools-bridge/dist/
+.verify/

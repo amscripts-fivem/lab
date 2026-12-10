@@ -1,0 +1,33 @@
+{
+  "name": "lab",
+  "private": true,
+  "description": "A local Qbox FiveM server built for coding agents",
+  "license": "AGPL-3.0-or-later",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amscripts-fivem/lab.git"
+  },
+  "type": "module",
+  "scripts": {
+    "lab": "bun lab.ts",
+    "mcp": "bun tools/devtools-mcp/index.ts",
+    "check": "tsc --noEmit",
+    "lint": "oxlint .",
+    "lint:fix": "oxlint --fix .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt . --check"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "neverthrow": "^8.2.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.65.0",
+    "@types/bun": "^1.2.0",
+    "@types/node": "^26.2.0",
+    "oxfmt": "0.50.0",
+    "oxlint": "1.65.0",
+    "typescript": "^7.0.2"
+  }
+}
