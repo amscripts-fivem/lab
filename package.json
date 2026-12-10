@@ -1,0 +1,21 @@
+{
+  "name": "amscripts-lab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lab": "bun lab.ts",
+    "mcp": "bun tools/devtools-mcp/index.ts",
+    "build:bridge": "bun build resources/fivem-devtools-bridge/src/server.ts --target=node --format=cjs --outfile=resources/fivem-devtools-bridge/dist/server.js",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/server": "^2.0.0",
+    "neverthrow": "^8.2.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.2.0",
+    "@types/node": "^26.2.0",
+    "typescript": "^7.0.2"
+  }
+}

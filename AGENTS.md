@@ -1,0 +1,48 @@
+# amscripts-lab
+
+A disposable local Qbox FXServer for testing resources. Everything runs from
+`bun lab <command>` in this directory; every command is non-interactive, prints
+plain text, and exits non-zero on failure.
+
+## Loop for testing a resource
+
+1. `bun lab status` — is it installed and running? If `installed` is false, run
+   `bun lab install`. If `fxserver` is null, run `bun lab up` (waits until ready).
+2. `bun lab link <path-to-resource>` — mounts the folder (must contain
+   `fxmanifest.lua`) into `resources/[amscripts]` and ensures it on boot.
+   Edits in that folder are live; no copying.
+3. After editing, `bun lab ensure <name>` — refresh + restart, prints the
+   resulting console lines (script errors show up here).
+4. `bun lab logs --grep "error|warn" --tail 50` for anything earlier.
+5. `bun lab sql "SELECT ..."` to inspect or seed the `qbox` database.
+6. `bun lab verify` — exits 1 if any core resource or linked resource is not started.
+
+Other commands: `cmd "<console command>"`, `restart` (FXServer only, rereads
+cfg), `down`, `connect` (launches the local FiveM client), `reset --yes`
+(destroys server files + DB and reinstalls). `bun lab help` lists all.
+
+## MCP
+
+`.mcp.json` registers `fivem_devtools` (`tools/devtools-mcp`). It talks to the
+`fivem-devtools-bridge` resource on `127.0.0.1:$LAB_DEVTOOLS_PORT` and to the
+local FiveM client's NUI debugger (`127.0.0.1:13172`). Use it for log cursors,
+resource control, and NUI inspection/clicks/screenshots while a client is
+connected. Lifecycle (install/up/down/link) stays in the CLI.
+
+## Layout
+
+- `lab.ts` — the CLI. `tools/config.ts` — `.env` + paths shared with the MCP.
+- `resources/` — junctioned in as `resources/[lab]` (devtools bridge lives here).
+- `config/lab.cfg` — persistent convars/ensures, exec'd last. Survives reset.
+- `runtime/` — ignored. FXServer, portable MariaDB, recipe output
+  (`runtime/server-data`), logs (`runtime/logs`), `state.json`.
+- `runtime/server-data/server.cfg` — rendered once from the Qbox recipe.
+  `lab.pre.cfg` / `lab.post.cfg` are regenerated on every `up`.
+
+## Rules
+
+- Never delete `runtime/server-data` with `rm -rf`: it contains junctions into
+  linked source folders. Use `bun lab reset --yes`, which unlinks first.
+- Don't commit `.env`, `lab.links.json`, or the bridge `.devtools-token`.
+- After changing the bridge TypeScript, run `bun run build:bridge`.
+- `bun run check` typechecks the CLI and MCP.
