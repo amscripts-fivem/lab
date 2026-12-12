@@ -1,0 +1,76 @@
+name: Bug report
+description: Report a failing command, a broken install, or a devtools MCP problem.
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        One problem per report. Feature requests go in [Ideas](https://github.com/amscripts-fivem/lab/discussions/categories/ideas).
+        Bugs in Qbox resources themselves belong in the [Qbox repositories](https://github.com/Qbox-project).
+
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Before submitting
+      options:
+        - label: I searched existing issues and did not find a duplicate.
+          required: true
+        - label: I observed this problem myself.
+          required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - install / reset
+        - up / down / restart
+        - link / unlink / ensure
+        - logs / cmd / sql / verify
+        - devtools MCP
+        - devtools bridge resource
+        - Documentation
+        - Not sure
+    validations:
+      required: true
+
+  - type: input
+    id: command
+    attributes:
+      label: Command
+      description: The exact command you ran.
+      placeholder: bun lab up
+    validations:
+      required: true
+
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Windows version, `bun --version`, and the FXServer build from `bun lab status`.
+      placeholder: Windows 11 24H2, Bun 1.4.5, FXServer 38435
+    validations:
+      required: true
+
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include the full error text and the exit code.
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Output of `bun lab status` and `bun lab logs --tail 100` (add `--db` for database problems). Remove your license key and IP addresses first.
+      render: text

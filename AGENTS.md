@@ -4,6 +4,19 @@ A disposable local Qbox FXServer for testing resources. Everything runs from
 `bun lab <command>` in this directory; every command is non-interactive, prints
 plain text, and exits non-zero on failure.
 
+## First-time setup
+
+1. Requirements: Windows 10/11, PowerShell 7 (`pwsh`), Bun 1.3 or newer
+   (install with `powershell -c "irm bun.sh/install.ps1 | iex"` if missing).
+2. `bun install`
+3. Copy `.env.example` to `.env`. Ask the user for a Cfx.re server key
+   (<https://portal.cfx.re/servers/registration-keys>) and set `CFX_LICENSE_KEY`.
+   Never print, log, or commit the key.
+4. If the user runs other FiveM servers, check ports 30120, 3307 and 3848, and
+   set `LAB_GAME_PORT`, `LAB_DB_PORT` and `LAB_DEVTOOLS_PORT` in `.env` if they are taken.
+5. `bun lab install` (5-10 minutes the first time), then `bun lab up` and
+   `bun lab verify`. Tell the user to join with `bun lab connect`.
+
 ## Loop for testing a resource
 
 1. `bun lab status` — is it installed and running? If `installed` is false, run

@@ -1,8 +1,28 @@
-# lab
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./assets/logo-dark.svg">
+    <img src="./assets/logo-light.svg" alt="AM LAB" height="72">
+  </picture>
 
-A local [Qbox](https://qbox.re) FiveM server you can create, break, and rebuild in
-minutes, built to be driven by coding agents. One CLI, no Docker, no txAdmin
-setup screen.
+  <p>A local <a href="https://qbox.re">Qbox</a> FiveM server you can create, break, and rebuild in minutes, built to be driven by coding agents.</p>
+
+[![CI](https://github.com/amscripts-fivem/lab/actions/workflows/ci.yml/badge.svg)](https://github.com/amscripts-fivem/lab/actions/workflows/ci.yml)
+[![License: AGPL v3](https://img.shields.io/badge/license-AGPL--3.0-f0592a)](./LICENSE)
+[![Discord](https://img.shields.io/badge/discord-AM%20Scripts-5865F2)](https://discord.com/invite/zgecfCQGHD)
+
+</div>
+
+## Set up with an agent
+
+Paste this into Claude Code, Codex, Cursor, or any coding agent on a Windows PC:
+
+```text
+Clone https://github.com/amscripts-fivem/lab, then follow its AGENTS.md to install and start the Qbox server; ask me for my Cfx.re server key when you need it.
+```
+
+## Overview
+
+One CLI, no Docker, no txAdmin setup screen.
 
 - Installs the official [Qbox txAdmin recipe](https://github.com/Qbox-project/txAdminRecipe)
   headlessly (the recipe runs without txAdmin).
@@ -75,6 +95,16 @@ if you run other servers at the same time.
 `get_nui_logs`, `interact_nui`, `capture_nui`, `capture_client_view`,
 `run_client_scenario`.
 
+## Contributing
+
+Read [CONTRIBUTING.md](./CONTRIBUTING.md) and the [AI Policy](./AI_POLICY.md). Report
+vulnerabilities privately as described in [SECURITY.md](./SECURITY.md). Everyone
+taking part follows the [Code of Conduct](./CODE_OF_CONDUCT.md).
+
 ## License
 
-MIT
+[GNU Affero General Public License v3.0 or later](./LICENSE). Third-party software is
+listed in [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+
+lab is an [AM Scripts](https://amscripts.com) project. It is not affiliated with or
+endorsed by Cfx.re, Rockstar Games, or the Qbox project.
