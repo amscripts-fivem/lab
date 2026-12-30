@@ -323,6 +323,10 @@ class NuiConnection {
     }
   }
 
+  close(): void {
+    this.socket?.close();
+  }
+
   private raw(method: string, params: CdpParams = {}): Promise<JsonValue> {
     const socket = this.socket;
     if (!socket || socket.readyState !== WebSocket.OPEN)

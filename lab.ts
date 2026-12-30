@@ -20,6 +20,12 @@ import { stripVTControlCharacters } from "node:util";
 import { z } from "zod";
 import { paths, settings } from "./tools/config.ts";
 import { requestBridge } from "./tools/devtools-mcp/bridge.ts";
+import {
+  CLIENT_CONSOLE_PORT,
+  runClientCommand,
+} from "./tools/devtools-mcp/client-console.ts";
+import { readMyClientLogs } from "./tools/devtools-mcp/client-logs.ts";
+import { nui, pairedClient } from "./tools/devtools-mcp/nui.ts";
 
 type State = {
   fxserverBuild?: string;
@@ -717,6 +723,88 @@ async function runConsole(command: string, waitMs: number) {
   for (const entry of entries) log(entry.message);
 }
 
+const joinedPlayer = () => pairedClient().catch(() => undefined);
+
+async function connectClient(timeoutSeconds: number) {
+  if (!Number.isFinite(timeoutSeconds) || timeoutSeconds <= 0)
+    fail("--timeout needs a number of seconds");
+  if (!(await bridgeUp()))
+    fail("the lab server is not running; run `bun lab up` first");
+  const address = `127.0.0.1:${settings.gamePort}`;
+  const alreadyJoined = await joinedPlayer();
+  if (alreadyJoined) {
+    log(`Already joined ${address} as player ${alreadyJoined.playerId}`);
+    return;
+  }
+
+  let cursor = await readMyClientLogs().then(
+    (logs) => logs.nextCursor,
+    () => undefined,
+  );
+  let stage = "FiveM has not written a log yet";
+  let connecting = false;
+  let connectionError: string | undefined;
+  const readProgress = async () => {
+    const logs = await readMyClientLogs(cursor, 5000).catch(() => undefined);
+    if (!logs) return;
+    cursor = logs.nextCursor;
+    for (const line of logs.lines) {
+      const launcher = line.match(/"launchState":"(\w+)"/u)?.[1];
+      const progress = line.match(/OnConnectionProgress: (.+)/u)?.[1];
+      if (launcher) stage = `Rockstar launcher: ${launcher}`;
+      if (progress) {
+        connecting = true;
+        stage = progress;
+      }
+      connectionError ??= line.match(
+        /OnConnectionError: .+|Error: This application should be launched directly.+/u,
+      )?.[0];
+    }
+  };
+  const sendConnect = async () => {
+    const { output } = await runClientCommand(`connect ${address}`);
+    if (output.includes("Ignoring ConnectTo"))
+      fail(
+        "FiveM is already connected or connecting to a server; run `bun lab client disconnect`, then retry",
+      );
+  };
+
+  if (await portOpen(CLIENT_CONSOLE_PORT)) {
+    log(`FiveM is running; connecting to ${address}...`);
+    await sendConnect();
+    connecting = true;
+  } else {
+    log(`Launching FiveM -> ${address}...`);
+    // FiveM refuses to start the game unless the Windows shell launched it.
+    // explorer.exe exits with 1 even when it opens the link.
+    spawnSync("explorer.exe", [`fivem://connect/${address}`]);
+  }
+
+  let consoleOpenSince: number | undefined;
+  await waitFor(async () => {
+    await readProgress();
+    if (connectionError) return true;
+    if (await joinedPlayer()) return true;
+    if (!connecting && (await portOpen(CLIENT_CONSOLE_PORT))) {
+      consoleOpenSince ??= Date.now();
+      // The launch link normally connects by itself soon after the console opens.
+      if (Date.now() - consoleOpenSince > 30_000) {
+        log("The launch link did not connect; sending the connect command...");
+        await sendConnect();
+        connecting = true;
+      }
+    }
+    return false;
+  }, timeoutSeconds);
+  const player = await joinedPlayer();
+  if (player) log(`Joined ${address} as player ${player.playerId}`);
+  else if (connectionError) fail(`FiveM could not join: ${connectionError}`);
+  else
+    fail(
+      `FiveM did not join within ${timeoutSeconds}s. Last stage: ${stage}. If the Rockstar launcher is asking for a sign-in, sign in and retry.`,
+    );
+}
+
 async function install() {
   if (!existsSync(join(paths.root, ".env")))
     cpSync(join(paths.root, ".env.example"), join(paths.root, ".env"));
@@ -741,7 +829,14 @@ async function install() {
   );
 }
 
-const VALUE_OPTIONS = new Set(["name", "wait", "tail", "grep", "file"]);
+const VALUE_OPTIONS = new Set([
+  "name",
+  "wait",
+  "tail",
+  "grep",
+  "file",
+  "timeout",
+]);
 const flags = new Set<string>();
 const values = new Map<string, string>();
 const positional: string[] = [];
@@ -878,15 +973,23 @@ const commands = {
     },
   ],
   connect: [
-    "Launch the local FiveM client and join the lab server",
-    () => {
-      run("cmd", [
-        "/c",
-        "start",
-        "",
-        `fivem://connect/127.0.0.1:${settings.gamePort}`,
-      ]);
-      log(`Launching FiveM -> 127.0.0.1:${settings.gamePort}`);
+    "Join the lab server with the local FiveM client, launching it if needed. --timeout seconds",
+    () =>
+      connectClient(Number(option("timeout") ?? 240)).finally(() =>
+        nui.close(),
+      ),
+  ],
+  client: [
+    'Run an F8 command in the local FiveM client and print its output: client "disconnect" [--wait ms]',
+    async () => {
+      const command = positional.join(" ");
+      if (!command)
+        fail('usage: bun lab client "<console command>" [--wait ms]');
+      const { output } = await runClientCommand(
+        command,
+        Number(option("wait") ?? 1500),
+      );
+      log(output || "(no output)");
     },
   ],
   verify: [

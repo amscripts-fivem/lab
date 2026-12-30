@@ -3,6 +3,7 @@ import { ResultAsync } from "neverthrow";
 import * as z from "zod/v4";
 
 import { requestBridge } from "./bridge.ts";
+import { runClientCommand } from "./client-console.ts";
 import { readMyClientLogs } from "./client-logs.ts";
 import { captureClientView } from "./client-view.ts";
 import {
@@ -118,6 +119,20 @@ export function createServer(): McpServer {
     },
     async ({ command }) =>
       run(() => requestBridge("/v1/commands", "POST", { command })),
+  );
+
+  server.registerTool(
+    "run_client_command",
+    {
+      description:
+        "Execute one F8 console command in the local FiveM client, such as `connect 127.0.0.1:30120`, `disconnect` or a client command registered by a resource. Returns everything the client console printed during waitMs. Unknown commands print nothing.",
+      inputSchema: z.object({
+        command: z.string().min(1).max(2048),
+        waitMs: z.number().int().min(100).max(30_000).default(1500),
+      }),
+      annotations: { destructiveHint: true },
+    },
+    async ({ command, waitMs }) => run(() => runClientCommand(command, waitMs)),
   );
 
   server.registerTool(

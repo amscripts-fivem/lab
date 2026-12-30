@@ -9,7 +9,7 @@ lab is a CLI-first project. A user touches three surfaces:
 
 1. **`bun lab <command>`**: the primary surface. Non-interactive, plain text, meaningful exit codes.
 2. **The `fivem_devtools` MCP** (`tools/devtools-mcp`, stdio): server logs, resource control, console commands, and NUI tools.
-3. **The FiveM game client** joining the server (`bun lab connect`). This needs GTA V, the Rockstar launcher and a human, so agents can't drive it. See [devtools MCP](features/devtools-mcp.md).
+3. **The FiveM game client** joining the server (`bun lab connect`). This needs GTA V and a saved Rockstar sign-in on this PC. There is one client per PC, so ask before taking it from the user's own session. See [devtools MCP](features/devtools-mcp.md).
 
 Never verify against the user's own instance (the one in this checkout's `runtime/`). It holds their database and linked resources, and it may be running right now. Every proof runs in a disposable instance created by `scripts/lab-verify.sh`. That script clones the **working tree** (HEAD plus uncommitted and untracked changes) into `../.lab-verify/<id>/`, on its own ports and with its own `runtime/`.
 
@@ -51,7 +51,7 @@ It's read-only. It prints the instance path, its commit next to the main checkou
 ## Drive
 
 - **CLI:** `$V lab <id> <command> [args]`, for example `$V lab <id> cmd "status"` or `$V lab <id> sql "SELECT 1"`. The command reference is `$V lab <id> help`.
-- **MCP:** `$V mcp <id> list` lists the 13 tools. `$V mcp <id> call <tool> '<json>'` prints the tool's text result and exits 1 when the tool returns `isError`.
+- **MCP:** `$V mcp <id> list` lists the 14 tools. `$V mcp <id> call <tool> '<json>'` prints the tool's text result and exits 1 when the tool returns `isError`.
 - **Test resource:** `$V fixture <id>` writes `fixtures/lab-verify-probe/` inside the instance and prints its Windows path. On start it prints `[lab-verify-probe] started v1`, and it registers the console command `labprobe`, which prints `[lab-verify-probe] pong v1`. Link it with `P=$($V fixture <id>); $V lab <id> link "$P"`. `link` needs a Windows path (`V:/...`); a Git Bash path like `/v/...` resolves to the wrong place.
 - **Bridge HTTP,** for request-level checks: `http://127.0.0.1:3868` with `Authorization: Bearer $(cat ../.lab-verify/<id>/resources/fivem-devtools-bridge/.devtools-token)`. Routes are under `/v1/` (`health`, `logs`, `resources`, `commands`).
 

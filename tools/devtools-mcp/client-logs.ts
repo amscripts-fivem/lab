@@ -67,10 +67,7 @@ function parseCursor(value: string | undefined): Cursor | undefined {
   return decoded.value;
 }
 
-export async function readMyClientLogs(
-  cursorValue?: string,
-  limit = 100,
-): Promise<object> {
+export async function readMyClientLogs(cursorValue?: string, limit = 100) {
   const path = await discoverClientLog();
   const details = await stat(path);
   const previous = parseCursor(cursorValue);

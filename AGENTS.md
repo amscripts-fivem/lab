@@ -15,7 +15,7 @@ plain text, and exits non-zero on failure.
 4. If the user runs other FiveM servers, check ports 30120, 3307 and 3848, and
    set `LAB_GAME_PORT`, `LAB_DB_PORT` and `LAB_DEVTOOLS_PORT` in `.env` if they are taken.
 5. `bun lab install` (5-10 minutes the first time), then `bun lab up` and
-   `bun lab verify`. Tell the user to join with `bun lab connect`.
+   `bun lab verify`. Join with `bun lab connect`.
 
 ## Loop for testing a resource
 
@@ -31,7 +31,9 @@ plain text, and exits non-zero on failure.
 6. `bun lab verify` — exits 1 if any core resource or linked resource is not started.
 
 Other commands: `cmd "<console command>"`, `restart` (FXServer only, rereads
-cfg), `down`, `connect` (launches the local FiveM client), `reset --yes`
+cfg), `down`, `connect` (joins with the local
+FiveM client, launching it if needed, and waits until it has joined),
+`client "<F8 command>"` (runs it in the FiveM client), `reset --yes`
 (destroys server files + DB and reinstalls). `bun lab help` lists all.
 
 ## MCP

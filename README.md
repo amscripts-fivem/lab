@@ -47,7 +47,7 @@ bun install
 bun lab install          # FXServer + MariaDB + Qbox recipe, ~5-10 min the first time
 # put your key in .env -> CFX_LICENSE_KEY=...
 bun lab up               # waits until every resource has started
-bun lab connect          # opens FiveM and joins 127.0.0.1:30120
+bun lab connect          # opens FiveM if needed and waits until it joins 127.0.0.1:30120
 ```
 
 ## Developing a resource
@@ -72,7 +72,8 @@ bun lab verify                      # exits 1 if anything core or linked is not 
 | `ensure <name>` | Refresh + restart one resource and print its output. |
 | `link <path>` / `unlink <name>` | Mount or unmount a resource folder. |
 | `sql "<query>"` / `sql --file f.sql` | Query the `qbox` database. |
-| `connect` | Launch the local FiveM client into the server. |
+| `connect` | Join the server with the local FiveM client, launching it if needed. `--timeout SECONDS`. |
+| `client "<command>"` | Run an F8 command in the local FiveM client and print its output. |
 | `verify` | Health checks with a non-zero exit code on failure. |
 | `reset --yes` | Wipe server files + DB and reinstall fresh. |
 
@@ -91,7 +92,7 @@ if you run other servers at the same time.
 `fivem_devtools` MCP server (`bun tools/devtools-mcp/index.ts`):
 
 `get_server_logs`, `list_resources`, `manage_resource`, `refresh_resources`,
-`run_server_command`, `get_my_client_logs`, `list_nui`, `inspect_nui`,
+`run_server_command`, `run_client_command`, `get_my_client_logs`, `list_nui`, `inspect_nui`,
 `get_nui_logs`, `interact_nui`, `capture_nui`, `capture_client_view`,
 `run_client_scenario`.
 
