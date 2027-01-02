@@ -18,16 +18,16 @@
     "format:check": "oxfmt . --check"
   },
   "dependencies": {
-    "@modelcontextprotocol/server": "^2.0.0",
+    "@modelcontextprotocol/server": "^2.6.0",
     "neverthrow": "^8.2.0",
     "zod": "^4.4.3"
   },
   "devDependencies": {
-    "@oxlint/plugins": "1.98.0",
-    "@types/bun": "^1.2.0",
+    "@oxlint/plugins": "1.100.0",
+    "@types/bun": "^1.5.0",
     "@types/node": "^26.2.0",
-    "oxfmt": "0.83.0",
-    "oxlint": "1.98.0",
-    "typescript": "^7.0.2"
+    "oxfmt": "0.85.0",
+    "oxlint": "1.100.0",
+    "typescript": "^7.1.2"
   }
 }
